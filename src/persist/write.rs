@@ -5,7 +5,7 @@ use {
     std::{
         fs::File,
         io::Write,
-        path::Path,
+        path::{Path, PathBuf},
     },
     super::*,
 };
@@ -13,13 +13,13 @@ use {
 /// write an object (typically a Level or campaign) to a file.
 ///
 /// The real path may be different from the passed one if
-/// a specific file format is requested
+/// a specific file format is requested: it's returned.
 pub fn write_file<T>(
     val: &T,
     suggested_path: &Path,
     requested_format: Option<SerdeFormat>,
     pretty: bool,
-) -> Result<()>
+) -> Result<PathBuf>
 where
     T: Serialize,
 {
@@ -30,8 +30,9 @@ where
         )
         .unwrap_or_default();
     let path = suggested_path.with_extension(format.key());
-    let mut file = File::create(path)?;
-    write(&mut file, val, format, pretty)
+    let mut file = File::create(&path)?;
+    write(&mut file, val, format, pretty)?;
+    Ok(path)
 }
 
 /// write an object (typically a Level) to a stream

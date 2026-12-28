@@ -16,6 +16,7 @@ pub mod core;
 pub mod choose;
 pub mod display;
 pub mod edit;
+pub mod files;
 pub mod help;
 pub mod included;
 pub mod play;

@@ -7,6 +7,7 @@ use {
         },
         choose,
         edit,
+        files,
         included,
         play,
         persist::{
@@ -43,6 +44,7 @@ fn default_state() -> Result<Box<dyn State>> {
 /// (may be choosing a level or directly playing it)
 fn play_state(pc: &PlayCommand) -> Result<Box<dyn State>> {
     if let Some(path) = &pc.path {
+        let path = files::level_path(path);
         let mut bag: Bag = persist::read_file(&path)?;
         if let Some(level) = bag.as_sole_level() {
             Ok(Box::new(play::PlayLevelState::new(&level, None)?))

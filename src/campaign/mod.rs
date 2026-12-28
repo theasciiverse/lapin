@@ -6,6 +6,7 @@ use {
             NewCampaignCommand,
             PackCampaignCommand,
         },
+        files,
         persist::{
             self,
             Bag,
@@ -29,24 +30,27 @@ pub fn create(ncc: &NewCampaignCommand) -> Result<()> {
     let format = ncc.output_format.as_ref()
         .and_then(|key| SerdeFormat::from_key(&key))
         .unwrap_or(SerdeFormat::Json);
-    persist::write_file(
+    let path = persist::write_file(
         &bag,
-        &ncc.path,
+        &files::level_path(&ncc.path),
         Some(format),
         true,
-    )
+    )?;
+    println!("Campaign written in {}", path.display());
+    Ok(())
 }
 
 /// write a bag containing a campaign and its levels
 /// (which are found preferably in external files and
 /// in the initial bag if not found externally)
 pub fn pack(pcc: &PackCampaignCommand) -> Result<()> {
-    let in_bag: Bag = persist::read_file(&pcc.unpacked_path)?;
+    let unpacked_path = files::level_path(&pcc.unpacked_path);
+    let in_bag: Bag = persist::read_file(&unpacked_path)?;
     if !in_bag.is_campaign() {
         Err(anyhow!("no campaign found in bag"))?
     }
     let loaded_campaign = LoadedCampaign::load(
-        &pcc.unpacked_path,
+        &unpacked_path,
         in_bag,
         LoadOrigin::External,
     )?;
@@ -58,10 +62,12 @@ pub fn pack(pcc: &PackCampaignCommand) -> Result<()> {
             loaded_campaign.levels[i].level.clone(),
         );
     }
-    persist::write_file(
+    let path = persist::write_file(
         &out_bag,
-        &pcc.packed_path,
+        &files::level_path(&pcc.packed_path),
         None,
         false,
-    )
+    )?;
+    println!("Campaign written in {}", path.display());
+    Ok(())
 }

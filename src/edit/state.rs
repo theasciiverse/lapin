@@ -12,6 +12,7 @@ use {
         },
         core::*,
         display::*,
+        files,
         persist::{
             self,
             Level,
@@ -60,9 +61,10 @@ pub struct LevelEditor {
 impl TryFrom<&EditCommand> for LevelEditor {
     type Error = anyhow::Error;
     fn try_from(ec: &EditCommand) -> Result<Self> {
-        debug!("opening level editor on {:?}", &ec.path);
-        let level = if ec.path.exists() {
-            let mut bag: Bag = persist::read_file(&ec.path)?;
+        let path = files::level_path(&ec.path);
+        info!("opening level editor on {:?}", &path);
+        let level = if path.exists() {
+            let mut bag: Bag = persist::read_file(&path)?;
             if let Some(level) = bag.as_sole_level() {
                 level
             } else {
@@ -75,7 +77,7 @@ impl TryFrom<&EditCommand> for LevelEditor {
         let output_format = ec.output_format.as_ref()
             .and_then(|key| persist::SerdeFormat::from_key(&key));
         Ok(LevelEditor::new(
-            ec.path.to_path_buf(),
+            path,
             level,
             output_format,
         ))
@@ -107,9 +109,10 @@ impl LevelEditor {
         }
     }
 
+    /// save the level and return the path of the file
     fn save_to_file(
         &mut self,
-    ) -> Result<()> {
+    ) -> Result<PathBuf> {
         let level = Level::from(&self.board);
         let bag = persist::Bag::from(level);
         persist::write_file(
@@ -162,8 +165,12 @@ impl LevelEditor {
                         warn!("error while saving level: {:?}", e);
                         self.status = Status::from_error("level saving failed".to_string());
                     }
-                    _ => {
-                        self.status = Status::from_message("level saved".to_string());
+                    Ok(path) => {
+                        info!("level saved in {:?}", &path);
+                        // in backquotes: a path may contain Markdown characters
+                        self.status = Status::from_message(
+                            format!("level saved in `{}`", path.display())
+                        );
                     }
                 }
                 None

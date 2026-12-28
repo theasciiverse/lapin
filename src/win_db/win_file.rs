@@ -1,7 +1,7 @@
 
 use {
     anyhow::Result,
-    dirs,
+    crate::files,
     std::{
         fs::{
             self,
@@ -29,8 +29,7 @@ pub struct WinFile {
 
 impl WinFile {
     pub fn load() -> Result<Self> {
-        let dir = dirs::data_local_dir().ok_or(anyhow!("No data local dir"))?;
-        let path = dir.join("lapin/wins");
+        let path = files::wins_path().ok_or(anyhow!("No state dir"))?;
         let mut wins = Vec::new();
         if let Ok(file) = File::open(&path) {
             for line in io::BufReader::new(file).lines() {
