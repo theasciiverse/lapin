@@ -89,7 +89,7 @@ impl Skin {
             aiming_left: '◂',
             // items
             carrot: object_char('⬩', 'c', ansi(172), color_blind),
-            wine: object_char('w', 'c', ansi(160), color_blind),
+            wine: object_char('w', 'w', ansi(160), color_blind),
             // animations
             hunter_fire_horizontal: StyledChar::from_fg_char(Color::White, '―'),
             hunter_fire_vertical: StyledChar::from_fg_char(Color::White, '│'),
