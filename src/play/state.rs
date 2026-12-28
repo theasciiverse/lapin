@@ -65,6 +65,7 @@ impl PlayLevelState {
             }
         );
         let level_signature = Signature::new(level)?;
+        info!("playing level {:?}", level.name);
         let comes_from_editor = previous_state == Some(edit::LABEL);
         let center = board.lapin_pos();
         Ok(Self {
@@ -128,6 +129,7 @@ impl PlayLevelState {
     }
 
     fn set_end_status(&mut self, reason: &str, win: bool) {
+        info!("{} {}", reason, if win { "win" } else { "lose" });
         self.status = Status::from(
             format!(
                 "{} You **{}!** - hit *q* to quit, *esc* to go back to {}",

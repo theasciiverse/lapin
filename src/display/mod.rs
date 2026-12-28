@@ -2,7 +2,7 @@
 use {
     std::io::{
         BufWriter,
-        Stderr,
+        Stdout,
     },
 };
 
@@ -14,7 +14,7 @@ mod screen;
 mod skin;
 mod status;
 
-pub type W = BufWriter<Stderr>;
+pub type W = BufWriter<Stdout>;
 
 pub use {
     board_drawer::BoardDrawer,

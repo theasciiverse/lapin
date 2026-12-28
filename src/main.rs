@@ -21,24 +21,24 @@ use {
     simplelog,
     std::{
         env,
-        fs::File,
         io::{
             self,
             BufWriter,
             Write,
         },
+        process,
         str::FromStr,
     },
 };
 
 /// configure the application log according to env variable.
 ///
-/// There's no log unless the LAP_LOG environment variable is set to
-///  a valid log level (trace, debug, info, warn, error, off)
-/// Example:
-///      LAP_LOG=info broot
+/// There's no log unless the LOG_LEVEL environment variable is set to
+///  a valid log level (trace, debug, info, warn, error, off).
+/// It goes to stderr:
+///      LOG_LEVEL=info lapin 2>lapin.log
 fn configure_log() {
-    let level = env::var("LAP_LOG").unwrap_or_else(|_| "off".to_string());
+    let level = env::var("LOG_LEVEL").unwrap_or_else(|_| "off".to_string());
     if level == "off" {
         return;
     }
@@ -46,7 +46,7 @@ fn configure_log() {
         simplelog::WriteLogger::init(
             level,
             simplelog::Config::default(),
-            File::create("dev.log").expect("Log file can't be created"),
+            io::stderr(),
         )
         .expect("log initialization failed");
         info!(
@@ -67,7 +67,7 @@ fn do_campaign_command(cc: &CampaignCommand) -> Result<()> {
 
 /// execute all the commands which need the TUI
 fn do_tui_command(fromage: Fromage) -> Result<()> {
-    let mut w = BufWriter::new(io::stderr());
+    let mut w = BufWriter::new(io::stdout());
     w.queue(EnterAlternateScreen)?;
     w.queue(cursor::Hide)?; // hiding the cursor
     w.queue(EnableMouseCapture)?;
@@ -91,6 +91,7 @@ fn main() {
     };
     if let Err(e) = r {
         warn!("Error: {:?}", e);
-        println!("Error: {:?}", e);
+        eprintln!("Error: {:?}", e);
+        process::exit(1);
     }
 }

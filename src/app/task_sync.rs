@@ -58,7 +58,7 @@ impl Dam {
     /// must quit broot)
     /// There's no event kept in dam after this call.
     pub fn next_event(&mut self) -> Option<Event> {
-        if self.in_dam.is_some() {
+        let event = if self.in_dam.is_some() {
             self.in_dam.take()
         } else {
             match self.receiver.recv() {
@@ -68,7 +68,9 @@ impl Dam {
                     None
                 }
             }
-        }
+        };
+        debug!("event: {:?}", event);
+        event
     }
 
     pub fn unblock(&mut self) {
