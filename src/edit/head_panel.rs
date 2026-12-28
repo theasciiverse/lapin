@@ -82,7 +82,7 @@ impl EditorHeadPanel {
         self.name_area = Area::new(
             sp.x,
             screen.areas.header.top + 1,
-            area.width - sp.x - 2,
+            area.width.saturating_sub(sp.x + 2),
             1,
         );
 

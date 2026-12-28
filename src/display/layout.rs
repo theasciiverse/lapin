@@ -27,8 +27,8 @@ pub struct Layout {
 
 impl Layout {
     /// container should usually be the whole screen.
-    /// Note that the current implementation will panic if
-    /// the screen isn't high enough.
+    /// When the screen isn't high enough, the areas which don't
+    /// fit overlap or are empty.
     pub fn compute(self, con: &Area) -> Areas {
         let header = Area::new(
             con.left,
@@ -38,13 +38,13 @@ impl Layout {
         );
         let status = Area::new(
             con.left,
-            con.top + con.height - self.status_height,
+            con.top + con.height.saturating_sub(self.status_height),
             con.width,
             self.status_height,
         );
         let pen_panel = Area::new(
             con.left,
-            status.top - self.pen_panel_height,
+            status.top.saturating_sub(self.pen_panel_height),
             con.width,
             self.pen_panel_height,
         );
@@ -53,7 +53,7 @@ impl Layout {
             con.left,
             con.top + self.header_height,
             con.width,
-            con.height - (
+            con.height.saturating_sub(
                 self.header_height + self.pen_panel_height + self.status_height
             ),
         );
@@ -61,7 +61,7 @@ impl Layout {
             con.left,
             con.top,
             con.width,
-            con.height - self.status_height,
+            con.height.saturating_sub(self.status_height),
         );
         Areas {
             header,

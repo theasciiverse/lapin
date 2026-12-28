@@ -57,7 +57,7 @@ impl<'s> PenPanel<'s> {
         let cs = &con.skin.editor.paragraph.compound_style;
         let area = &self.screen.areas.pen_panel;
         let width = 8;
-        let x = area.left + area.width - width;
+        let x = (area.left + area.width).saturating_sub(width);
         let mut y = area.top;
         for &shape in PEN_SHAPES {
             self.screen.goto(con.w, x, y)?;
