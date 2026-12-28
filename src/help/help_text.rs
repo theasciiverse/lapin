@@ -46,7 +46,7 @@ Of course a rabbit can't drink wine
 But hunters can and then they're drunk
 
 And Ice Dragons `D`!
-You'll discover how dangerous there are
+You'll discover how dangerous they are
 
 You can create and edit levels, which
 may be as fun as playing them
